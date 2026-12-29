@@ -1,0 +1,7 @@
+# Optional numerical study
+
+Use a scratch copy. Set PYTHON to the absolute path of the pinned interpreter and run bash run.sh there on Apple silicon. The diagnostics can take substantially longer than the default verifier. The M4 numerical study peaked at about 1.02 GB, outside the streaming certificate path. To rebuild only the derived tables, run python3 summarize.py in a scratch copy with the supplied raw logs. Timings are from those original runs.
+
+The m1 through m4 logs report steady multiplication factors using tabulated products. The td1 through td4 logs report transient estimates using the separate printed factors. Column order of each P record is case code, time-grid subdivision factor, time, power, elapsed seconds and peak bytes. Codes 1, 3, 4, 22 and 34 denote TD0-1, TD0-2, TD0-3, TD2-2 and TD3-4. The finer time grid is td1_double. Fine geometry is selected with FINE=1. The nominal BDF grid is inadequate for early TD0 transients.
+
+The coarse2 log regenerates S2 static values and the three single-bank steps. s2_diagnostic.csv is the preserved sample table from the earlier angular finite-volume experiment, included for comparison across all cases. The present script does not regenerate that earlier certification. Flight P records give bank, time, Talbot order, flight flag, power, wall time and peak bytes. The separate short-flight log uses Fourier inversion and gives time, flight flag, frequencies, Euler order, power and elapsed seconds. None of these diagnostics certifies spatial error.

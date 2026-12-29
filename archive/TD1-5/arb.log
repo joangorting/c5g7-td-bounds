@@ -1,0 +1,19 @@
+Arb PASS hold 6 vectors
+       19.58 real        18.50 user         0.14 sys
+           130760704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21698  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                8861  voluntary context switches
+                1668  involuntary context switches
+        344611188682  instructions retired
+         70182763457  cycles elapsed
+           115524112  peak memory footprint

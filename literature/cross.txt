@@ -1,0 +1,10 @@
+# Citing Works for `10.1016/j.anucene.2019.06.002`
+- **Seed Work:** Cross-verification of SUHAM-TD and nTracer reactivity insertion transient solutions without materials homogenization approximation using OECD/NEA C5G7-TD benchmark (2019, W2952518413)
+- **Filter:** since=all, oa_only=False, sort=year, limit=25
+- **Returned:** 3
+
+| Year | Cites | Status | Title | First 3 Authors | Venue | DOI / URL | Best OA Location |
+|---:|---:|---|---|---|---|---|---|
+| 2025 | 8 | OA | Verification of the nTRACER/CTF code system for full core high resolution cycle analysis with the OECD/NEA TVA Watts Bar Unit 1 benchmark | Sungjin Kwon, Marianna Papadionysiou, Yeon Sang Jung et al. | Annals of Nuclear Energy | [10.1016/j.anucene.2025.111532](https://doi.org/10.1016/j.anucene.2025.111532) | [OA Landing](https://doi.org/10.1016/j.anucene.2025.111532) (publishedVersion, cc-by) |
+| 2024 | 0 | Paywalled | Research on the connection calculation of direct kinetics simulation and predictor-corrector Quasi-Static method based on RMC code | Conglong Jia, Wu Wang, Yuanhao Gou et al. | Annals of Nuclear Energy | [10.1016/j.anucene.2024.110797](https://doi.org/10.1016/j.anucene.2024.110797) | Paywalled (no OA location found) |
+| 2020 | 30 | Paywalled | Kinetic methods in Monte Carlo code RMC and its implementation to C5G7-TD benchmark | Xiaoyu Guo, Xiaotong Shang, Jing Song et al. | Annals of Nuclear Energy | [10.1016/j.anucene.2020.107864](https://doi.org/10.1016/j.anucene.2020.107864) | Paywalled (no OA location found) |

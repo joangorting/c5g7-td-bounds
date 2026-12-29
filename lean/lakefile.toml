@@ -1,0 +1,8 @@
+name = "Comparison"
+version = "1.0.0-rc1"
+defaultTargets = ["Comparison"]
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+[[lean_lib]]
+name = "Comparison"

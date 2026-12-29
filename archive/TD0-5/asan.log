@@ -1,0 +1,7 @@
+Built model mesh=0 n_az=4 sp=0.250 npol=2 => R=2670 N=18690 Tracks=1318 Segs=172084
+test 0 upper relative residual -3.153220062313435e-14
+test 1 upper relative residual -1.3734247782791935e-14
+test 2 upper relative residual -1.9526820918626026e-11
+test 3 upper relative residual -1.9525297971885593e-11
+q [0.84631051754831455,0.84631051754971454] initial delta 1.3157284235167471e-07
+SPOT pieces 1 max_ratio_e12 1000000526295 seconds 0.18820262500000002

@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype,hyperref}
+\definecolor{navy}{RGB}{17,43,66}
+\definecolor{teal}{RGB}{0,105,107}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Anders Houlberg},pdftitle={Continuous-time power bounds for C5G7-TD}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\topic}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1}\par}
+\newcommand{\page}[2]{\clearpage{\sffamily\small\bfseries\color{teal}C5G7-TD BOUNDS \quad / \quad #1 \hfill 1.0.0 RC1}\par
+{\color{navy}\hrule height 0.65pt}\vspace{9pt}{\Large\bfseries\color{navy}#2}\par}
+\newcommand{\captionline}[2]{\par{\small\textbf{\color{teal}#1}\quad #2\par}}
+\raggedbottom
+% BEGIN metrics
+\newcommand{\Klow}{1.181599400294}
+\newcommand{\Khigh}{1.181599400297}
+\newcommand{\MCNP}{1.18655}
+\newcommand{\Kdiff}{0.417}
+\newcommand{\MaxRatio}{1.006398432336}
+\newcommand{\TotalPieces}{10340}
+\newcommand{\PeakPair}{272.531}
+\newcommand{\ModelGap}{1.36}
+% END metrics
+\begin{document}
+{\sffamily\bfseries\color{teal} AINDERS MATH LAB \hfill RESEARCH SOFTWARE \quad / \quad 1.0.0 RC1}
+\par{\color{navy}\hrule height 1pt}\vspace{10pt}
+{\raggedright\LARGE\bfseries\color{navy}Continuous-time power bounds for all 17 two-dimensional exercises of OECD/NEA C5G7-TD Phase I, Part A on the reflected 1,056-fuel-pin quarter-core\par}
+\medskip
+\textbf{Anders Houlberg} \quad Ainders \quad / \quad ORCID 0009-0001-5943-3957
+
+\topic{Abstract}
+We enclose the total fuel fission rate relative to its initial value at every time from zero to ten seconds. The certified continuous-time solution of the stated M1 collision-probability semi-discrete Metzler ODE has 27,170 components. A positive characteristic sweep supplies the instantaneous current. Local inventory and eight delayed families evolve in time. Across \TotalPieces{} checked polynomial pieces the largest certified upper-to-lower power quotient is at most \MaxRatio. The bounds cover the intervals between stored times, including the rapid response to rod motion.
+
+At one second in TD0-2, the bank 3 step, the power is about 0.4874. A finer calculation gives 0.4942. At one millisecond a finite-flight calculation already lies outside the certified interval. These comparisons separate time integration error from error in the transport closure. We make no transfer claim to the continuous transport equation.
+
+\begin{center}\includegraphics[width=.98\linewidth]{histories.pdf}\end{center}
+\captionline{Figure 1.}{Fractional fuel power. The curves show envelope midpoints. The left panel expands the first 10 milliseconds and the right panel includes withdrawal and recovery. The continuous bounds are given by the coefficient files.}
+
+\topic{Contribution}
+A solver proposes states through a pipe. A separate checker evaluates the full spatial operator and bounds the residual. A constructive Lean theorem supplies the comparison principle under explicit scalar, mesh and differentiability hypotheses. The kernel checks the theorem independently of the numerical files.
+
+\page{01 \quad MODEL}{What evolves in the quarter-core}
+The public specification [1,2] uses a square of side 64.26 cm with 51 pitches per side. The north and west boundaries reflect. Vacuum inflow applies on the other two sides. Four $17\times17$ assemblies occupy the northwest corner. Each pitch is 1.26 cm wide with a central disk of radius 0.54 cm. There are 1,056 fuel pins, 96 guides and four fission chambers. Water fills the remaining pitches. Reflection is implemented by unfolding the tracks.
+
+The M1 spatial partition has 2,670 flat-source regions, including disk and surrounding moderator in each assembly cell. The reflector is coarsened away from the fuel. Seven energy groups give 18,690 scalar fluxes. The 1,060 producing regions each carry eight scaled precursors, giving another 8,480 unknowns. Write $q=1/k_0$, $F_r=\sum_g(\nu\Sigma_f)_{rg}\phi_{rg}$, and $z_{rj}$ for the scaled inventory. With $d_{rgj}=\chi^d_{rgj}\beta_{rj}$ and $p_{rg}=\chi_{rg}-\sum_jd_{rgj}$ we use
+\begin{align*}
+ Q_{rg}&=\sum_m S_{rgm}\phi_{rm}+p_{rg}qF_r+\sum_jd_{rgj}z_{rj},\\
+ \dot z_{rj}&=\lambda_j(qF_r-z_{rj}),&
+ \frac{1}{v_{rg}}\dot\phi_{rg}&=\Sigma_{t,rg}\big((TQ)_{rg}-\phi_{rg}\big).
+\end{align*}
+Nonproducing regions have zero fission terms. $S$ maps the incoming group $m$ to the outgoing group $g$. Speeds retain their initial material values during mixing. The separate printed $\nu$ and $\Sigma_f$ factors are multiplied for kinetics. The chambers use the uranium delayed data, a convention necessitated by the missing chamber column. Only fuel contributes to $P(t)=f^\top\phi(t)/f^\top\phi(0)$ with $f=\Sigma_f$ on fuel and zero elsewhere. Equal fuel areas cancel.
+
+\topic{Prescribed histories}
+Number the assemblies by rows, starting at the northwest. Suffixes 1 to 5 select banks $\{1\}$, $\{3\}$, $\{4\}$, $\{1,3,4\}$ and $\{1,2,3,4\}$. In each selected bank, mix the 24 guide interiors toward rod material. TD0 uses 10\% insertion immediately after zero, 5\% after one second and zero after two seconds. TD1 reaches 1\% at one second and TD2 reaches 10\% for the first three suffixes. The ramps are linear on each side of the peak and return to zero at two seconds.
+
+TD3 reduces assembly moderator density by 5, 10, 15 or 20\% at one second, with the same triangular history. The reflector is unchanged. All cases hold the restored materials through ten seconds. The initial state is critical before any insertion. At each change the state passes continuously to the next interval. No feedback, imposed reactivity fit or three-dimensional exercise is included.
+
+\page{02 \quad OPERATOR}{The instantaneous current and critical root}
+M1 uses four azimuths per quadrant, two polar ordinates and nominal ray spacing 0.25 cm. The 1,318 tracks contain 172,084 geometric segments before polar replication. Region length correction makes the quadrature volumes consistent with the region areas. For a segment of polar-adjusted length $d$, put $x=\Sigma_t d$, $e=\exp(-x)$, $\alpha=(1-e)/x$ and $u=Q/\Sigma_t$. Given incoming intensity $g$ and positive normalized volume weight $w$, use
+\[
+ g_{\rm out}=e g+(1-e)u,\qquad
+ (TQ)_r\mathrel{+}=w\{\alpha g+(1-\alpha)u\}.
+\]
+Both directions start from vacuum in the unfolded geometry. All factors are nonnegative. Off-diagonal state couplings are consequently nonnegative. The loss is diagonal, so the time-dependent generator $A$ is Metzler.
+
+This is a quasi-static instantaneous-current MOC closure. Replacing the current divergence by $Q-\Sigma_t TQ$ retains local $1/v$ inventory and omits the track travel time. The frozen binary64 material and characteristic data specify the constant phases exactly. On a ramp, interpolate the nominal and peak binary64 totals and scattering entries in real arithmetic. On changing regions use the analytic exponential with the rounded length and weight, keeping frozen factors elsewhere. One-sided conventions can thus differ in the last bits at an endpoint. Only the state must agree there.
+
+\topic{Certifying the starting state}
+Write the unrodded equilibrium map as $H(q)=J(q)+bq f_1^\top$ after removing first-disk production, where $f_1$ measures that disk's unscaled production. Equilibrium has $z_{rj}=qF_r$. For $q_-<q_+$ the checker proves
+\[
+ H(q_-)u<u,\quad H(q_+)v>v,\quad
+ J(q_-)l+ba>l,\quad J(q_+)w+ba<w
+\]
+on four positive vectors and a fixed positive amplitude $a$. The weighted maximum norm with weight $w$ gives $\|J(q)\|_w<1$ throughout the bracket. Its Neumann inverse $R(q)=(I-J(q))^{-1}$ is positive in the order sense. Multiplying the first two inequalities by the appropriate inverse and applying $f_1^\top$ brackets unity for $qf_1^\top R(q)b$. Continuity gives a root, and nonnegative Neumann coefficients give strict increase wherever the expression is positive.
+
+At the root, $R(q)ba$ has exactly the required normalization. Monotonicity and the anchored inequalities enclose it between $l$ and $w$. The induced precursor box completes the initial enclosure. Relative to the proposed start the maximum component allowance is below $1.316\,10^{-7}$. Inverting the bracket gives
+\[
+ \Klow\ \le k_0\le\ \Khigh .
+\]
+
+\page{03 \quad COMPARISON}{A continuous-time argument without exponentials}
+Consider a closed smooth piece in normalized time $s$. Absorb its physical length $h$ into $A$. Let $x$ be an upper comparison gap with $x(0)\le0$ and $D=x'\le Ax$ componentwise. Assume that for each $\eta>0$ there is a uniform $\delta>0$ with
+\[
+ x(t+\tau)\le x(t)+\tau D(t)+\tau\eta\mathbf1
+ \qquad(0\le\tau\le\delta)
+\]
+whenever the step stays in the piece. Continuous one-sided derivatives on a compact piece suffice. The following construction works for any real target time. For a piece with a bounded continuous generator, the linear initial value problem has a unique solution by standard finite-dimensional ODE theory. Restarting it from each terminal value gives the unique piecewise smooth history.
+
+\topic{Euler polygons}
+Choose $K\ge1$ above all row sums and the absolute diagonal losses. For sufficiently small $\tau$, $I+\tau A(t)$ has nonnegative entries and row sums at most $1+d$ with $d=K\tau$. Partition the path to the target into short intervals of length at most $1/(2K)$. Each admits arbitrarily fine meshes. Start a short interval with $u=0$ and increase $u$ by $2d$ per mesh step. Then $u\le1$. If $x\le u\eta\mathbf1$, the next upper bound is
+\[
+ ((1+d)u+\tau)\eta\mathbf1\le(u+2d)\eta\mathbf1 .
+\]
+Thus the endpoint gap is at most every positive $\eta$. Closedness of scalar order gives $x\le0$. Restart the construction at the endpoint. No time grid is fixed in the conclusion. This is the mesh condition formalized by the Lean predicates Walk, Short and Cover.
+
+\topic{Residual barriers}
+Let $y>0$ be a vector polynomial, $X$ the solution, and suppose $|Ay-y'|\le\epsilon y$. Write $b=B_{\rm in}+s\epsilon$, $L=1-b>0$. For unit initial scaling the lower and upper gaps are $Ly-X$ and $X-y/L$. Their defects under $\partial_s-A$ are respectively
+\[
+ L(y'-Ay)-\epsilon y,\qquad
+ \{L(Ay-y')-\epsilon y\}/L^2 .
+\]
+Both are nonpositive since $0<L\le1$. Scaling $y$ separately by $1-\delta_0$ and $1+\delta_0$ accommodates the initial allowance. The same coefficient at the end of one polynomial starts the next. Budget rounding can only widen the bounds. Applying the gap theorem from each new start proves the state enclosure even when the generator changes abruptly.
+
+Use the terminal budget for the entire piece after the comparison. Apply the nonnegative fuel functional and divide by opposing initial bounds. The resulting two scalar polynomials bound $P$ on the entire piece.
+
+\page{04 \quad RESIDUAL}{How the checker covers open time intervals}
+For normalized time $s$ use $y=\sum_{j=0}^5y_j B_j^5(s)$ with $B_j^m=\binom mj s^j(1-s)^{m-j}$. The checker requires positive controls. In degree five the derivative controls are
+\[
+ j(y_j-y_{j-1})+(5-j)(y_{j+1}-y_j)
+\]
+with zero terms omitted. For a constant generator, test both signs of $hAy-y'$ coefficient by coefficient against $\epsilon y$. Positivity of the basis gives the all-time inequality. Degree elevation also permits the same argument at degree six for affine generators. In M1 a ramp changes attenuation nonlinearly, so the following additional argument is essential.
+
+\topic{Interpolation with a rigorous remainder}
+Let $m$ be 8, 10, 12, 14, 16 or 18. Use the specified dyadic nodes near the Chebyshev extrema. Exact rational Bernstein multiplication on each adjacent node interval bounds the Lebesgue constant by 4 and the absolute nodal product by $10/4^m$. At each node enclose the signed residual using upward arithmetic on both signs. Divide by the smallest control in the same component. Four times the largest such value bounds the interpolant relative to the state. The degree-four derivative interpolates exactly.
+
+For the remainder take a complex disk of radius 3 seconds about any real time in the piece, continuing that branch alone. The code checks $\Re\Sigma_t>0.02$, $|\Sigma_t|<6$ by bounding each endpoint plus or minus three slopes. Scattering entries have modulus below 12. On this disk $|e|,|\alpha|\le1$ by the integral representation of $\alpha$. Each complement has modulus at most 2. The sum of both-direction weights, including fixed mean factors, is below 6 per component. Track length in segments is at most 1,024.
+
+For $h<0.04$ s, the complex state norm is at most $Y=(7/h)^5$ since the controls are below one. Production is at most $14Y$ and $|Q|\le(84+28+8)Y$. Incoming intensity is bounded by $2048(120/0.02)Y$. Including the mean, diagonal loss and speed below $3\,10^9$ gives $\|Ay\|_\infty<10^{19}Y$ in physical time. The linear precursor rows interpolate exactly. Cauchy's derivative estimate and the real interpolation error formula, using controls above $10^{-10}$, now give the normalized allowance
+\[
+ 10^{30}h(7/h)^5(h/12)^m .
+\]
+The checker adds this term with outward rounding. The node evaluations alone would give no continuous certificate.
+
+\topic{A reproducible constant check}
+For each node, omit its factor from the nodal product and divide by the product of its differences from the other nodes. This constructs a Lagrange basis function. On every interval between consecutive nodes, expand each linear factor using its endpoint values. Convolution and division by binomial coefficients give exact Bernstein coefficients. The maximum over coefficient indices of the sum of absolute coefficients bounds the sum of absolute basis functions. The same calculation with all factors bounds the nodal product. The verifier regenerates both bounds with rational arithmetic before any transient replay.
+
+\page{05 \quad RESULTS}{Certified power in all two-dimensional cases}
+Each row gives a bound for the largest pointwise quotient over ten seconds and a power enclosure at one second. The TD0 values include the left limit at the switch. Entries show outward decimals on the $10^{-12}$ output grid. The last two columns concern the exact initial normalization, including its uncertainty.
+
+\captionline{Table 1.}{All-time ratio caps and one-second fractional fuel power.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Exercise & Pieces & Ratio cap & Lower & Upper\\\midrule
+% BEGIN results
+TD0-1 & 385 & 1.004333564372 & 0.116015784239 & 0.116112085894 \\
+TD0-2 & 385 & 1.003927207222 & 0.487304001646 & 0.487526987052 \\
+TD0-3 & 385 & 1.003893614731 & 0.613646090401 & 0.613915295952 \\
+TD0-4 & 385 & 1.004425374068 & 0.091549197615 & 0.091633863026 \\
+TD0-5 & 385 & 1.004505339290 & 0.081257836923 & 0.081339398583 \\
+TD1-1 & 537 & 1.006146138586 & 0.563071179242 & 0.563948785181 \\
+TD1-2 & 520 & 1.006086049767 & 0.903892922298 & 0.905268799796 \\
+TD1-3 & 520 & 1.006080405821 & 0.937071473948 & 0.938495402823 \\
+TD1-4 & 537 & 1.006158760769 & 0.509472192946 & 0.510271014996 \\
+TD1-5 & 537 & 1.006168085886 & 0.481376562455 & 0.482134223180 \\
+TD2-1 & 819 & 1.006225962758 & 0.121226098233 & 0.121423895490 \\
+TD2-2 & 656 & 1.006143046393 & 0.509928911941 & 0.510725302467 \\
+TD2-3 & 656 & 1.006114007650 & 0.635353243318 & 0.636333305688 \\
+TD3-1 & 773 & 1.006198695365 & 0.340344620763 & 0.340888554820 \\
+TD3-2 & 888 & 1.006239015031 & 0.191820905713 & 0.192131363265 \\
+TD3-3 & 960 & 1.006292141377 & 0.127876920210 & 0.128086650363 \\
+TD3-4 & 1012 & 1.006398432336 & 0.092684520225 & 0.092842559331 \\
+% END results
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{How to evaluate the published bounds}
+Choose the row of the exercise CSV with $a\le10^{12}t\le b$, where $a,b$ are picoseconds. At a shared endpoint either row is valid. For a unique convention use the row to the right except at ten seconds. Set $s=(10^{12}t-a)/(b-a)$ and evaluate
+\[
+ P_-(t)=10^{-12}\sum_j l_j B_j^5(s),\qquad
+ P_+(t)=10^{-12}\sum_j u_j B_j^5(s).
+\]
+Since $l_j>0$, any paired cap $u_j\le C l_j$ gives $P_+\le C P_-$. A running maximum of these caps appears in the CSV. This is an upper bound on the supremum. The ratio need never attain a control quotient. Integer arithmetic also checks the stricter per-pair condition $100u_j\le101l_j$.
+
+\topic{A scale for interpreting the numbers}
+One second after insertion the two outer single banks leave much more power than bank 1. The small TD1 ramps produce shallower excursions than the TD2 ramps in corresponding positions. The TD3 series spans four density changes. The ordering is a statement about this observable in the stated spatial model.
+
+\page{06 \quad EXTREMA}{Enclosing peaks and troughs without a sampling grid}
+For every piece the lower control minimum is a lower bound for all its powers. An attained endpoint upper bound provides the other side for the global minimum. Reverse the construction for the maximum. If $E$ contains both endpoints of every piece, the resulting bounds are
+\[
+ \min_{i,j}l_{ij}10^{-12}\le\min_t P(t)\le\min_{e\in E}P_+(e),
+ \qquad
+ \max_{e\in E}P_-(e)\le\max_t P(t)\le\max_{i,j}u_{ij}10^{-12}.
+\]
+Both enclosures at a junction may contribute. The exact solution is continuous, so both extrema exist.
+
+\captionline{Table 2.}{Global extrema of normalized fuel fission rate, from zero to ten seconds.}
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Minimum} & \multicolumn{2}{c}{Maximum}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Exercise & Lower & Upper & Lower & Upper\\\midrule
+% BEGIN extrema
+TD0-1 & 0.116014860992 & 0.116111163631 & 1.000016443239 & 1.000017016691 \\
+TD0-2 & 0.487302138199 & 0.487525132729 & 1.000007610470 & 1.000008165634 \\
+TD0-3 & 0.613644615996 & 0.613913831054 & 1.000004835102 & 1.000005397396 \\
+TD0-4 & 0.091547846698 & 0.091632514708 & 1.000029161472 & 1.000029749687 \\
+TD0-5 & 0.081256297714 & 0.081337858777 & 1.000036927985 & 1.000037494391 \\
+TD1-1 & 0.562847991763 & 0.563727197318 & 0.999999736824 & 1.000000267748 \\
+TD1-2 & 0.903783060539 & 0.905162959802 & 0.999999736824 & 1.000000269521 \\
+TD1-3 & 0.936997920814 & 0.938426118123 & 0.999999736824 & 1.000000276752 \\
+TD1-4 & 0.509267523165 & 0.510067442272 & 0.999999736823 & 1.000000265803 \\
+TD1-5 & 0.481182925321 & 0.481942123713 & 0.999999736823 & 1.000000265153 \\
+TD2-1 & 0.121202702380 & 0.121400585096 & 0.999999736570 & 1.000000264276 \\
+TD2-2 & 0.509749767226 & 0.510547490039 & 0.999999736572 & 1.000000264226 \\
+TD2-3 & 0.635167664606 & 0.636150145050 & 0.999999736573 & 1.000000265713 \\
+TD3-1 & 0.340208935989 & 0.340753376064 & 0.999999745929 & 1.000000325117 \\
+TD3-2 & 0.191762232024 & 0.192072900704 & 0.999999755187 & 1.000000385358 \\
+TD3-3 & 0.127846318362 & 0.128056163212 & 0.999999764440 & 1.000000446373 \\
+TD3-4 & 0.092666447307 & 0.092824624088 & 0.999999773691 & 1.000000507390 \\
+% END extrema
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What an endpoint witness establishes}
+The extrema file records the picosecond time that supplies the upper witness for each minimum and the lower witness for each maximum. It makes no claim that the optimizing time has been located. Multiple local extrema can occur within a polynomial piece. Positivity of the basis is sufficient even there.
+
+Some upper bounds near the start exceed unity. A strictly positive excursion follows only if the corresponding lower witness also exceeds unity. In either event a small early effect needs particular care, because the angular storage omitted by this closure matters most on short time scales.
+
+\page{07 \quad REFINEMENT}{How much does the spatial model matter?}
+The static diagnostic uses the tabulated product $\nu\Sigma_f$ throughout the ladder. Its last digits differ from the separately multiplied factors used for the critical certificate. Insert each single bank at 10\% and report $10^5(1/k_0-1/k_b)$ in pcm. A larger negative value indicates a larger reduction in reactivity.
+
+\captionline{Table 3.}{Nominal static multiplication factors and signed worths.}
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Level & $k_0$ & Bank 1 & Bank 3 & Bank 4\\\midrule
+% BEGIN static
+$S_2$ & 1.153092 & 1.119923 / $-2568.5$ & 1.145923 / $-542.6$ & 1.149068 / $-303.7$ \\
+M1 & 1.181599 & 1.144106 / $-2773.4$ & 1.176353 / $-377.4$ & 1.178526 / $-220.7$ \\
+M2 & 1.182999 & 1.145643 / $-2756.3$ & 1.177740 / $-377.5$ & 1.179916 / $-220.9$ \\
+M3 & 1.186031 & 1.147897 / $-2801.0$ & 1.180877 / $-368.0$ & 1.182998 / $-216.1$ \\
+M4 & 1.186109 & 1.147802 / $-2813.7$ & 1.180954 / $-368.0$ & 1.183088 / $-215.2$ \\
+% END static
+\bottomrule
+\end{tabular}
+\end{center}
+The M1 kinetics root is \Kdiff\% below the MCNP benchmark value \MCNP{} [8]. Recriticalization fixes the initial balance and leaves spatial errors in the worths. Moving from upwind $S_2$ to M1 particularly reduces the relative worth of the two outer banks.
+
+\captionline{Table 4.}{Nominal BDF powers at one second. The last column is $100|M3/M4-1|$.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Exercise & M1 & M2 & M3 & M4 & Change (\%)\\\midrule
+% BEGIN ladder
+TD0-1 & 0.116064 & 0.116412 & 0.115266 & 0.114904 & 0.315 \\
+TD0-2 & 0.487415 & 0.486735 & 0.493958 & 0.494154 & 0.040 \\
+TD0-3 & 0.613781 & 0.613042 & 0.618500 & 0.619664 & 0.188 \\
+TD2-2 & 0.510327 & 0.509636 & 0.516864 & 0.517033 & 0.033 \\
+TD3-4 & 0.092765 & 0.093271 & 0.093477 & 0.093576 & 0.106 \\
+% END ladder
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\includegraphics[width=.94\linewidth]{ladder.pdf}\end{center}
+\captionline{Figure 2.}{Two refinement paths on separate vertical scales. TD0-2 reverses direction after M2.}
+
+M2 retains the regions and uses eight azimuths per quadrant, three polar nodes and 0.10 cm spacing. M3 uses four exterior sectors and 0.075 cm spacing. M4 uses eight sectors, ten azimuths and 0.065 cm spacing. The TD0-2 M1-to-M4 gap is \ModelGap\% relative to M4, despite the small final change. No monotone convergence or bound on spatial bias follows.
+
+\page{08 \quad EXTERNAL COMPARISON}{What the published curves can resolve}
+The gate reviews read approximate values from the SUHAM-TD plots of Hou et al. [3] and from the Rattlesnake report [2]. The reading uncertainty is roughly $\pm0.01$ in fractional power, including entries printed to three decimal places. Blank comparisons are shown as dashes. The two internal columns are midpoints of numerical enclosures at one second.
+
+\captionline{Table 5.}{One-second power. Published columns are visual estimates.}
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Exercise & Coarse $S_2$ & M1 & SUHAM-TD & Rattlesnake\\\midrule
+% BEGIN comparison
+TD0-1 & 0.1218 & 0.1161 & 0.114 & 0.115 \\
+TD0-2 & 0.3947 & 0.4874 & 0.50 & 0.52 \\
+TD0-3 & 0.5348 & 0.6138 & 0.63 & 0.63 \\
+TD1-1 & 0.5647 & 0.5635 & -- & 0.57 \\
+TD1-2 & 0.8605 & 0.9046 & -- & 0.918 \\
+TD1-3 & 0.9136 & 0.9378 & -- & 0.943 \\
+TD2-1 & 0.1273 & 0.1213 & 0.12 & -- \\
+TD2-2 & 0.4149 & 0.5103 & 0.52 & -- \\
+TD2-3 & 0.5572 & 0.6358 & 0.65 & -- \\
+TD3-4 & 0.0891 & 0.0928 & -- & 0.09 \\
+% END comparison
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Where agreement improves and where it stops}
+The coarse bank 3 step falls well below both published curves. Replacing the spatial closure substantially narrows the discrepancy. M1 still falls about 0.033 below the Rattlesnake TD0-2 reading. TD0-3 also remains low against both readings. The TD1-2 result shows a visible difference even with the smaller imposed change. Recovery at ten seconds gives little information about rod worth because all rods have been out for eight seconds.
+
+The Rattlesnake input transfers a system named diffusion. That name alone cannot identify the complete approximation. We treat that curve as a secondary comparison and avoid calling it a high-order transport reference. For TD3-4 the Rattlesnake curve lies near 0.09, 0.70 and 0.85 at one, two and ten seconds. The M4 study gives about 0.094, 0.697 and 0.855.
+
+\topic{Data limits}
+The numerical screening criterion was absolute discrepancy below 0.02 against the four selected SUHAM-TD readings in Table 4 and a final refinement change below one percent in all five cases. These are diagnostic thresholds. The NEA lists USCD1246 as a Phase I-A reference archive. No restricted participant tables were obtained. The comparison cannot resolve errors below the reading precision or establish official benchmark agreement.
+
+\page{09 \quad FLIGHT TIME}{A test of the instantaneous-current approximation}
+The loss in a Laplace-transformed transport sweep becomes $\Sigma_t+s/v$. This changes the attenuation along a track. The instantaneous closure instead multiplies the output of an unshifted sweep by $\Sigma_t/(\Sigma_t+s/v)$. The two operations need not commute with the spatial and material averages.
+
+Write $w=s\widehat{\psi-\psi_0}$ for the angular perturbation and $P_a$ for angular averaging. Before the first withdrawal in TD0, subtract the initial steady equation. With subscripts 0 and 1 for the material configurations and $F$ for unscaled production, the equation on a track becomes
+\begin{align*}
+ (\partial_\ell+\Sigma_1+s/v)w
+ &= S_1P_aw+
+ \left(p+\sum_jd_j\frac{\lambda_j}{s+\lambda_j}\right)qF P_aw\\
+ &\quad +(S_1-S_0)\phi_0+(\Sigma_0-\Sigma_1)\psi_0(\ell).
+\end{align*}
+The initial angular intensity is reconstructed along the segment as $u_0+(g_0-u_0)\exp(-\Sigma_0\ell)$. Its contribution is integrated analytically. With $a=\Sigma_1+s/v$, the exponential term at the exit contains
+\[
+ \frac{\exp(-\Sigma_0d)-\exp(-ad)}{a-\Sigma_0}.
+\]
+This calculation uses a complex fixed-source solve and transform inversion. It shares the geometry and materials with M1.
+
+\captionline{Table 6.}{TD0-2 numerical inversions shown to six decimal places.}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Time & Instantaneous current & Finite flight\\\midrule
+% BEGIN flight
+$1\,\mu$s & 0.999517 & 0.999824 \\
+1 ms & 0.789861 & 0.787888 \\
+1 s & 0.487415 & 0.487413 \\
+% END flight
+\bottomrule
+\end{tabular}
+\end{center}
+
+The one-second values differ by about two millionths when printed. They do not coincide to six significant digits. At one millisecond the finite-flight value is outside the ODE enclosure. At one microsecond even the initial drops differ appreciably relative to their sizes. The one-second proximity cannot support transfer of the certificate.
+
+The millisecond and one-second diagnostics use modified Talbot inversion. Orders 16 and 24 agree closely for the finite-flight branch. A microsecond Talbot trial failed to converge. The reported microsecond calculation instead uses Euler-accelerated Fourier inversion with 31 and 46 frequencies. These order comparisons are empirical. No rigorous transform error is supplied.
+
+\page{10 \quad VERIFICATION}{Proof obligations and software boundaries}
+\topic{Constructive mathematical layer}
+The Lean 4.36.0 development uses Init alone. It takes the ordered scalar operations, their elementary laws and closedness under arbitrarily small positive error as explicit hypotheses. It makes no assumption of decidable order on real numbers. All target times range over the scalar carrier. The real interpretation uses the usual ordered field and arbitrary subdivisions of short intervals.
+
+The central induction propagates an Euler error on finite meshes. The comparison theorem quantifies over each target in a supplied domain. The barrier theorem uses a cleared-denominator identity, supplied by differentiation, and the residual inequality. The chain theorem applies the gap theorem twice on each link and allows outward relaxation at junctions. Positive dot products give the normalized ratio enclosure. A separate de Casteljau argument lifts control inequalities in degrees five and six. Exact numerator and denominator regressions test a two-group block with one delayed component and all three columns of its Euler update.
+
+The four checks use the Lean build, fresh kernel replay, Nanoda and verified con-ron. The theorem closures use only propositional extensionality among the allowed axioms. The scalar laws, mesh existence for a specific operator, gap derivative identities, ODE existence, critical root analysis and the analytic interpolation estimate are mathematical obligations outside the kernel. Lean does not check the binary or any of the 17 concrete streams.
+
+\topic{Floating-point layer}
+The C++17 checker reads positive binary64 vectors and evaluates the positive recurrence in both signs under upward rounding. The lower sign uses negated operands. Negative contributions from diagonal loss reverse the chosen state endpoint. Division uses a positive denominator and the opposing endpoint for a positive numerator. Thread workers set their own rounding mode and restore it. Contraction is disabled. Geometry and frozen factors are constructed in round-to-nearest and identified by digests.
+
+Changing attenuation uses interval Horner evaluation of the alternating series. For optical depths below one quarter, evaluate the mean complement directly to avoid cancellation. Otherwise remove a multiple of $1/32$, bound its exponential by a reduced series followed by seven squarings, and evaluate the small remainder separately. The alternating tail multiplier lies in $[0,1]$. This branch uses no library exponential for a directed enclosure.
+
+\topic{Independent arithmetic}
+Python Arb recomputes all four starting inequalities and complete constant pieces using 128-bit balls on shared factor data. The sanitizer build checks the first piece of each case, including the variable sweep for ramps. These supplementary tests sample the implementation. The optimized directed checker is responsible for every piece.
+
+\page{11 \quad COMPUTATION}{Streaming cost and replay}
+The untrusted step solver uses rational Krylov projection and Radau collocation. The ramp solver uses variable-step backward differences and local quintic interpolation. Both preserve shared endpoints. The verifier ignores their stopping criteria. One frame contains an integer right endpoint and five vectors of 27,170 doubles. A separate process hashes frames as they pass through the pipe. Only the initial state, controls of the scalar envelopes, digests and receipts persist in the distribution.
+
+\captionline{Table 7.}{Darwin arm64 build measurements. Times in seconds, memory in decimal MB.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Exercise & Checker & Solver & Sanitizers & Arb & Pair RSS\\\midrule
+% BEGIN timing
+TD0-1 & 137.71 & 137.67 & 0.45 & 17.64 & 267.30 \\
+TD0-2 & 138.02 & 137.99 & 0.24 & 18.16 & 264.78 \\
+TD0-3 & 139.84 & 139.80 & 0.25 & 18.13 & 269.21 \\
+TD0-4 & 137.40 & 137.32 & 0.23 & 19.59 & 264.09 \\
+TD0-5 & 132.24 & 132.15 & 0.23 & 18.87 & 265.76 \\
+TD1-1 & 82.64 & 82.59 & 0.32 & 19.21 & 265.80 \\
+TD1-2 & 79.59 & 79.52 & 0.31 & 18.01 & 267.21 \\
+TD1-3 & 93.51 & 93.44 & 0.51 & 20.36 & 263.72 \\
+TD1-4 & 125.80 & 125.67 & 0.44 & 24.57 & 264.44 \\
+TD1-5 & 91.79 & 91.75 & 0.31 & 19.58 & 265.99 \\
+TD2-1 & 143.18 & 143.12 & 0.29 & 17.92 & 267.93 \\
+TD2-2 & 105.76 & 105.70 & 0.38 & 17.89 & 268.22 \\
+TD2-3 & 150.64 & 150.57 & 0.39 & 17.66 & 265.52 \\
+TD3-1 & 204.62 & 204.60 & 0.30 & 13.97 & 272.53 \\
+TD3-2 & 400.18 & 400.15 & 0.40 & 16.23 & 269.75 \\
+TD3-3 & 373.01 & 372.94 & 0.72 & 26.55 & 270.78 \\
+TD3-4 & 322.89 & 322.84 & 0.56 & 18.38 & 271.86 \\
+% END timing
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original runs shared an Apple M4 Max host. The solver and checker columns overlap and include pipe waiting. The sanitizer and Arb columns measure spot runs. Pair RSS sums separate solver and optimized checker maxima, peaking at about \PeakPair{} MB. It excludes the hash relay, compilation and the optional numerical refinement study. The latter's M4 process reached about 1.02 GB. These are observations under contention, without a four-core timing guarantee.
+
+Default replay checks every archived envelope and regenerates TD0-1, TD0-2, TD1-1, TD2-2 and TD3-4. The extended mode regenerates every case. The archived results depend on the pinned model and the recorded floating-point environment. A manifest verifies byte integrity relative to the supplied digest. Neither a digest nor a timing receipt can replace the full numerical replay.
+
+\page{12 \quad CONTEXT}{Related methods and limits of inference}
+Participant calculations address the same benchmark with other numerical models. SUHAM-TD and nTRACER were compared directly [4]. MPACT provides a transient analysis [5]. Hou et al. present benchmark exercises and curves [3], and the INL report documents Rattlesnake calculations [2]. These sources are relevant to physical interpretation and code comparison. Their plotted values do not supply a proof for the operator defined here.
+
+Madsen [6] treats rigorous a posteriori error estimation in stationary neutron transport. Reduced-basis estimates for nonsymmetric multigroup diffusion eigenproblems [7] address another important error source. Lin and Stadtherr [9] give validated ODE methods under uncertainty. Our use of residual inequalities belongs to this broader tradition. Within the limited search documented with the software, to our knowledge no equivalent checked continuous power enclosure for this set of exercises was identified. The survey is incomplete and several participant papers were available only through metadata.
+
+A natural further test would compare tabulated participant curves with independently verified time-dependent angular models. Angular storage, spatial resolution, geometry rounding, nuclear data uncertainty and feedback are all outside the present bounds. A narrow interval alone cannot justify a prediction for a physical reactor.
+
+\topic{References and data}
+{\small
+[1] V. F. Boyarinov et al. C5G7-TD benchmark specification, version 1.6, July 2016, reproduced in [2], Appendix A. \href{https://oecd-nea.org/science/wprs/egrts/c5g7-td/}{NEA exercise definitions}.
+
+[2] Idaho National Laboratory. \href{https://inldigitallibrary.inl.gov/content/uploads/50/2026/04/7246954.pdf}{INL/EXT-16-39723}, Rattlesnake calculations, figures, model input and benchmark appendix.
+
+[3] J. Hou et al. \href{https://www.kns.org/files/int_paper/paper/MC2017_2017_6/P270S06-04HouJ.pdf}{C5G7-TD benchmark study}, M\&C 2017, Figs. 15--16.
+
+[4] A. Vasiliev et al. \href{https://doi.org/10.1016/j.anucene.2019.06.002}{Cross-verification of SUHAM-TD and nTracer}, Annals of Nuclear Energy 134 (2019), 235--243.
+
+[5] Q. Shen et al. \href{https://doi.org/10.1016/j.anucene.2018.10.049}{Transient analysis of C5G7-TD benchmark with MPACT}.
+
+[6] N. K. Madsen. \href{https://doi.org/10.1090/S0025-5718-1973-0327236-4}{A posteriori error bounds for numerical solutions of the neutron transport equation}, Mathematics of Computation 27 (1973), 773--780.
+
+[7] F. Madiot et al. \href{https://arxiv.org/abs/2307.05978}{Reduced basis method for non-symmetric eigenvalue problems}, multigroup neutron diffusion application.
+
+[8] OECD/NEA. NEA/NSC/DOC(2003)16, C5G7 reference, Tables 3--5.
+
+[9] Y. Lin and M. A. Stadtherr. \href{https://doi.org/10.1016/S1570-7946(06)80041-6}{Validated solution of ODEs with parametric uncertainties} (2006).
+\par}
+\textbf{AI-assisted research.} Anders Houlberg leads the Ainders project. AI tools assisted with software, formalization, numerical analysis and drafting. This local candidate carries no independent publication approval.
+\end{document}

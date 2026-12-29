@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this local research software and accompanying manuscript."
+title: "c5g7-td-bounds — Continuous-time power bounds for all 17 two-dimensional exercises of OECD/NEA C5G7-TD Phase I, Part A on the reflected 1,056-fuel-pin quarter-core"
+version: "1.0.0-rc1"
+type: software
+authors:
+  - family-names: Houlberg
+    given-names: Anders
+    affiliation: Ainders
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+license: MIT
+abstract: "Metzler comparison and numerical certificates for an M1 semi-discrete model. Anders Houlberg leads the research with AI assistance from Joan, Anton and Gemini in the wider Ainders project."

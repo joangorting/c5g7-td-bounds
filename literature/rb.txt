@@ -1,0 +1,16 @@
+# Citing Works for `10.48550/arXiv.2307.05978`
+- **Seed Work:** Reduced basis method for non-symmetric eigenvalue problems: application to the multigroup neutron diffusion equations (2024, W4400273731)
+- **Filter:** since=all, oa_only=False, sort=year, limit=25
+- **Returned:** 9
+
+| Year | Cites | Status | Title | First 3 Authors | Venue | DOI / URL | Best OA Location |
+|---:|---:|---|---|---|---|---|---|
+| 2026 | 0 | Paywalled | Low-Rank Multigroup Neutron Transport by Galerkin or Balanced Proper Orthogonal Decomposition | Kurt A. Dominesey, Steven J. Douglass, Michael W. Hackemack | Nuclear Science and Engineering | [10.1080/00295639.2026.2740301](https://doi.org/10.1080/00295639.2026.2740301) | Paywalled (no OA location found) |
+| 2026 | 0 | OA | Multilevel Monte Carlo methods for random nonlinear eigenvalue problems | Jürgen Dölz, Jimena Lozano-Simón | arXiv | [10.48550/arxiv.2610.36955](https://doi.org/10.48550/arxiv.2610.36955) | [OA PDF](https://arxiv.org/pdf/2610.36955) (submittedVersion) |
+| 2026 | 0 | OA | Model Order Reduction for Parametric Dissipative Quantum Systems | Bernard Haasdonk, Benjamin Stamm, Zhuoyao Zeng | arXiv | [10.48550/arxiv.2610.12017](https://doi.org/10.48550/arxiv.2610.12017) | [OA PDF](https://arxiv.org/pdf/2610.12017) (submittedVersion, cc-by) |
+| 2026 | 0 | OA | A Reduced Order Model for First-Principles Atomistic Simulations | Siu Wun Cheung, Youngsoo Choi, Jonas L. Kaufman et al. | arXiv | [10.48550/arxiv.2602.22390](https://doi.org/10.48550/arxiv.2602.22390) | [OA PDF](https://arxiv.org/pdf/2602.22390) (submittedVersion) |
+| 2026 | 0 | OA | A Reduced Order Model approach for First-Principles Molecular Dynamics Computations | Siu Wun Cheung, Youngsoo Choi, Jean‐Luc Fattebert et al. | SSRN Electronic Journal | [10.2139/ssrn.6427895](https://doi.org/10.2139/ssrn.6427895) | [OA Landing](https://doi.org/10.2139/ssrn.6427895) (submittedVersion) |
+| 2025 | 0 | OA | Multiscale approaches for reaction-diffusion equations and applications | Albéric Lefort | theses.fr (ABES) | [10.70675/709eec32z7142z473bzaf56z8d5e6b48658b](https://doi.org/10.70675/709eec32z7142z473bzaf56z8d5e6b48658b) | [OA PDF](https://theses.hal.science/tel-05503271/document) (submittedVersion, other-oa) |
+| 2024 | 9 | OA | On the latent dimension of deep autoencoders for reduced order modeling of PDEs parametrized by random fields | Nicola Rares Franco, Daniel Fraulin, Andrea Manzoni et al. | Advances in Computational Mathematics | [10.1007/s10444-024-10189-6](https://doi.org/10.1007/s10444-024-10189-6) | [OA PDF](https://link.springer.com/content/pdf/10.1007/s10444-024-10189-6.pdf) (publishedVersion, cc-by) |
+| 2023 | 2 | OA | Criticality calculations in neutronics : model order reduction and a posteriori error estimators | Yonah Conjungo Taumhas | theses.fr (ABES) | [10.70675/64589f9azb747z4e1dzae5fzf3b311343cb9](https://doi.org/10.70675/64589f9azb747z4e1dzae5fzf3b311343cb9) | [OA PDF](https://pastel.hal.science/tel-04597596/document) (submittedVersion, other-oa) |
+| 2023 | 2 | OA | An Application of Reduced Basis Methods to Core Computation in APOLLO3 | Yonah Conjungo Taumhas, Geneviève Dusson, Virginie Ehrlacher et al. | arXiv | [10.48550/arxiv.2311.13902](https://doi.org/10.48550/arxiv.2311.13902) | [OA PDF](https://arxiv.org/pdf/2311.13902) (submittedVersion) |

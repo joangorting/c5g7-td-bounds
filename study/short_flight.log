@@ -1,0 +1,27 @@
+Built model mesh=0 n_az=4 sp=0.250 npol=2 => R=2670 N=18690 Tracks=1318 Segs=172084
+0 1.1815993322073854 1.1270730338680273e-08 0.204
+1 1.1815994002960346 5.491921008284674e-13 0.264
+2 1.1815994002958665 1.3763321820882117e-16 0.339
+Built model mesh=0 n_az=4 sp=0.250 npol=2 => R=2670 N=18690 Tracks=1318 Segs=172084
+P 1e-06 True 31 15 0.9998242779503745 3.9067343750502914
+P 1e-06 True 46 20 0.9998242778976348 5.794052750105038
+P 1e-06 False 31 15 0.9995166443032125 9.964219167130068
+P 1e-06 False 46 20 0.9995166443032093 11.506810208084062
+       12.03 real        37.67 user         0.40 sys
+           184713216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20308  page reclaims
+                  13  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               46213  involuntary context switches
+        556424676714  instructions retired
+        120637708628  cycles elapsed
+           167952984  peak memory footprint
